@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Belezalizando: autorização do TikTok</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 520px; margin: 40px auto; padding: 0 16px; color: #161823; }
+  code { display: block; word-break: break-all; background: #f1f1f2; padding: 12px; border-radius: 8px; }
+  button { margin-top: 12px; padding: 10px 16px; border: 0; border-radius: 8px; background: #fe2c55; color: #fff; font-size: 1rem; }
+</style>
+</head>
+<body>
+<h1>Autorização do TikTok</h1>
+<div id="conteudo">Carregando…</div>
+<script>
+  // Página de retorno (redirect_uri) do app Belezalizando.
+  // Login pelo painel local (state começa com "painel_"): encaminha o code para http://localhost:8765/callback.
+  // Outros casos: mostra o code para copiar e colar.
+  const q = new URLSearchParams(location.search);
+  const code = q.get("code"), state = q.get("state") || "", erro = q.get("error");
+  const el = document.getElementById("conteudo");
+  if (erro) {
+    el.textContent = "O TikTok recusou a autorização: " + (q.get("error_description") || erro);
+  } else if (code && state.startsWith("painel_")) {
+    el.textContent = "Voltando para o painel…";
+    location.replace("http://localhost:8765/callback?" + new URLSearchParams({ code, state }));
+  } else if (code) {
+    el.innerHTML = "<p>Copie o code abaixo e cole onde foi pedido:</p><code id='c'></code><button id='b'>Copiar</button>";
+    document.getElementById("c").textContent = code;
+    document.getElementById("b").onclick = () => navigator.clipboard.writeText(code).then(() => {
+      document.getElementById("b").textContent = "Copiado!";
+    });
+  } else {
+    el.textContent = "Nenhum code recebido.";
+  }
+</script>
+</body>
+</html>
